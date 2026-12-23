@@ -1,0 +1,58 @@
+<ui-button>
+  <button
+    type={getButtonType()}
+    disabled={isDisabled()}
+    class={getButtonClass()}
+    onclick={handleClick}
+  >
+    <slot />
+  </button>
+
+  <style>
+    :host {
+      display: inline-flex;
+    }
+  </style>
+
+  <script>
+    import { cn } from '@/utils/cn'
+
+    const VARIANT_CLASSES = {
+      primary:
+        'bg-rose-500 text-white hover:bg-rose-400 focus-visible:ring-rose-400 shadow-sm shadow-rose-950/50',
+      secondary:
+        'border border-slate-700 bg-slate-800/90 text-slate-100 hover:bg-slate-700/90 focus-visible:ring-slate-500',
+      ghost:
+        'text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:ring-slate-500',
+    }
+
+    const SIZE_CLASSES = {
+      sm: 'h-8 px-3 text-xs',
+      md: 'h-10 px-4 text-sm',
+    }
+
+    export default {
+      getButtonType() {
+        return this.props.type || 'button'
+      },
+      isDisabled() {
+        return Boolean(this.props.disabled)
+      },
+      getButtonClass() {
+        const variant = this.props.variant ?? 'primary'
+        const size = this.props.size ?? 'md'
+        return cn(
+          'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-50',
+          VARIANT_CLASSES[variant] ?? VARIANT_CLASSES.primary,
+          SIZE_CLASSES[size] ?? SIZE_CLASSES.md,
+          this.props.className,
+        )
+      },
+      handleClick(event) {
+        if (typeof this.props.onAction === 'function') {
+          this.props.onAction(event)
+        }
+      },
+    }
+  </script>
+</ui-button>

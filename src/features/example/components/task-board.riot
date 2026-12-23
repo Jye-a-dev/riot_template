@@ -1,0 +1,253 @@
+<task-board>
+  <section
+    class="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-6 shadow-xl shadow-black/30 backdrop-blur"
+  >
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span is="ui-icon" name="layers" size={18} className="text-rose-400"></span>
+          <h2 class="text-lg font-semibold text-white">Feature Example: Task Board</h2>
+        </div>
+        <p class="mt-1 text-sm text-slate-400">
+          Zod v4 validation + Riot v10 SFC state updates + typed service layer.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span is="ui-badge" variant="neutral">Total: {getStats().total}</span>
+        <span is="ui-badge" variant="info">Active: {getStats().active}</span>
+        <span is="ui-badge" variant="success">Done: {getStats().completed}</span>
+      </div>
+    </div>
+
+    <form onsubmit={handleSubmit} class="mb-5 flex flex-col gap-3 sm:flex-row">
+      <input
+        type="text"
+        value={state.titleInput}
+        oninput={handleTitleInput}
+        placeholder="Add a validated task (min 3 chars)..."
+        aria-label="Task title"
+        class="h-10 flex-1 rounded-lg border border-slate-700/80 bg-slate-950/80 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-rose-400 focus:outline-none"
+      />
+
+      <select
+        value={state.priorityInput}
+        onchange={handlePriorityChange}
+        aria-label="Task priority"
+        class="h-10 rounded-lg border border-slate-700/80 bg-slate-950/80 px-3 text-sm text-slate-200 focus:border-rose-400 focus:outline-none"
+      >
+        <option value="low">Low priority</option>
+        <option value="medium">Medium priority</option>
+        <option value="high">High priority</option>
+      </select>
+
+      <button is="ui-button" type="submit" variant="primary" size="md">
+        <span is="ui-icon" name="plus" size={16}></span>
+        <span>Add Task</span>
+      </button>
+    </form>
+
+    <p
+      if={state.validationError}
+      role="alert"
+      class="mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-sm text-rose-300"
+    >
+      {state.validationError}
+    </p>
+
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex rounded-lg border border-slate-800 bg-slate-950/70 p-1">
+        <button
+          each={filterOption in filterOptions}
+          key={filterOption.value}
+          type="button"
+          onclick={() => setFilter(filterOption.value)}
+          class={getFilterButtonClass(filterOption.value)}
+        >
+          {filterOption.label}
+        </button>
+      </div>
+
+      <button
+        is="ui-button"
+        type="button"
+        variant="ghost"
+        size="sm"
+        onAction={resetDemoTasks}
+      >
+        <span is="ui-icon" name="refresh-cw" size={14}></span>
+        <span>Reset Demo</span>
+      </button>
+    </div>
+
+    <ul if={getVisibleTasks().length > 0} class="space-y-2.5">
+      <li
+        each={task in getVisibleTasks()}
+        key={task.id}
+        class="task-row flex items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-950/60 px-4 py-3 transition-colors hover:border-slate-700"
+      >
+        <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            checked={task.completed}
+            onchange={() => toggleTask(task.id)}
+            class="h-4 w-4 rounded border-slate-600 accent-rose-500"
+          />
+          <span class={getTaskTitleClass(task.completed)}>
+            {task.title}
+          </span>
+        </label>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <span is="ui-badge" variant={getBadgeVariant(task.priority)}>
+            {task.priority}
+          </span>
+
+          <button
+            type="button"
+            onclick={() => removeTask(task.id)}
+            aria-label={`Delete ${task.title}`}
+            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-rose-400"
+          >
+            <span is="ui-icon" name="trash" size={15}></span>
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <div
+      if={getVisibleTasks().length === 0}
+      class="rounded-xl border border-dashed border-slate-800 px-4 py-8 text-center text-sm text-slate-400"
+    >
+      No tasks match the current filter.
+    </div>
+  </section>
+
+  <style>
+    .task-row {
+      animation: fadeSlideIn 160ms ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+
+  <script>
+    import UiBadge from '@/components/ui/ui-badge.riot'
+    import UiButton from '@/components/ui/ui-button.riot'
+    import UiIcon from '@/components/ui/ui-icon.riot'
+    import { cn } from '@/utils/cn'
+    import {
+      computeTaskStats,
+      createValidatedTask,
+      filterTasks,
+      getInitialDemoTasks,
+      getPriorityBadgeVariant,
+    } from '../services/task.service'
+
+    export default {
+      components: {
+        UiBadge,
+        UiButton,
+        UiIcon,
+      },
+      filterOptions: [
+        { value: 'all', label: 'All' },
+        { value: 'active', label: 'Active' },
+        { value: 'completed', label: 'Completed' },
+      ],
+      onBeforeMount() {
+        this.state = {
+          tasks: getInitialDemoTasks(),
+          filter: 'all',
+          titleInput: '',
+          priorityInput: 'medium',
+          validationError: '',
+        }
+      },
+      getVisibleTasks() {
+        return filterTasks(this.state.tasks, this.state.filter)
+      },
+      getStats() {
+        return computeTaskStats(this.state.tasks)
+      },
+      getBadgeVariant(priority) {
+        return getPriorityBadgeVariant(priority)
+      },
+      getTaskTitleClass(completed) {
+        return cn(
+          'truncate text-sm',
+          completed ? 'text-slate-500 line-through' : 'text-slate-100',
+        )
+      },
+      getFilterButtonClass(value) {
+        const isActive = this.state.filter === value
+        return cn(
+          'cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors',
+          isActive
+            ? 'bg-rose-500 text-white'
+            : 'text-slate-400 hover:text-slate-100',
+        )
+      },
+      handleTitleInput(event) {
+        this.update({
+          titleInput: event.target.value,
+          validationError: '',
+        })
+      },
+      handlePriorityChange(event) {
+        this.update({
+          priorityInput: event.target.value,
+        })
+      },
+      handleSubmit(event) {
+        event.preventDefault()
+        const result = createValidatedTask({
+          title: this.state.titleInput,
+          priority: this.state.priorityInput,
+        })
+
+        if (!result.ok) {
+          this.update({ validationError: result.error })
+          return
+        }
+
+        this.update({
+          tasks: [result.task, ...this.state.tasks],
+          titleInput: '',
+          validationError: '',
+        })
+      },
+      toggleTask(id) {
+        this.update({
+          tasks: this.state.tasks.map((task) =>
+            task.id === id ? { ...task, completed: !task.completed } : task,
+          ),
+        })
+      },
+      removeTask(id) {
+        this.update({
+          tasks: this.state.tasks.filter((task) => task.id !== id),
+        })
+      },
+      setFilter(filter) {
+        this.update({ filter })
+      },
+      resetDemoTasks() {
+        this.update({
+          tasks: getInitialDemoTasks(),
+          filter: 'all',
+          validationError: '',
+        })
+      },
+    }
+  </script>
+</task-board>

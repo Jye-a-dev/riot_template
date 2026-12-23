@@ -1,0 +1,87 @@
+<app-root>
+  <main class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+    <header class="mb-10 flex flex-col gap-5 border-b border-slate-800/80 pb-8">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span is="ui-badge" variant="danger">
+          <span is="ui-icon" name="sparkles" size={13}></span>
+          <span>Riot.js v10 SFC</span>
+        </span>
+        <span is="ui-badge" variant="info">
+          <span is="ui-icon" name="shield-check" size={13}></span>
+          <span>TypeScript Strict + Zod v4</span>
+        </span>
+        <span is="ui-badge" variant="success">
+          <span is="ui-icon" name="circle-check" size={13}></span>
+          <span>Tailwind CSS v4</span>
+        </span>
+      </div>
+
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          Riot.js v10 Feature-Based Starter
+        </h1>
+        <p class="mt-2 max-w-2xl text-base text-slate-400">
+          Minimalist Single-File Components compiled via Vite, backed by typed services,
+          Zod schema validation, and strict quality gates.
+        </p>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div
+          class="flex items-center gap-3 rounded-xl border border-slate-800/90 bg-slate-900/60 px-4 py-3"
+        >
+          <span is="ui-icon" name="server" size={18} className="text-sky-400"></span>
+          <div class="min-w-0">
+            <p class="text-xs font-medium tracking-wider text-slate-400 uppercase">
+              App Origin
+            </p>
+            <p class="truncate font-mono text-sm text-slate-100">{env.VITE_APP_URL}</p>
+          </div>
+        </div>
+
+        <div
+          class="flex items-center gap-3 rounded-xl border border-slate-800/90 bg-slate-900/60 px-4 py-3"
+        >
+          <span
+            is="ui-icon"
+            name="arrow-right"
+            size={18}
+            className="text-emerald-400"
+          ></span>
+          <div class="min-w-0">
+            <p class="text-xs font-medium tracking-wider text-slate-400 uppercase">
+              API Base URL
+            </p>
+            <p class="truncate font-mono text-sm text-slate-100">
+              {env.VITE_API_BASE_URL}
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section is="task-board"></section>
+  </main>
+
+  <style>
+    :host {
+      display: block;
+    }
+  </style>
+
+  <script>
+    import UiBadge from '@/components/ui/ui-badge.riot'
+    import UiIcon from '@/components/ui/ui-icon.riot'
+    import { env } from '@/config/env'
+    import TaskBoard from '@/features/example/components/task-board.riot'
+
+    export default {
+      components: {
+        TaskBoard,
+        UiBadge,
+        UiIcon,
+      },
+      env,
+    }
+  </script>
+</app-root>
